@@ -23,8 +23,8 @@ MODEL = "claude-sonnet-5"
 TOOLS_DIR = Path(__file__).parent / "tools"
 
 SCRIPTS = {
-    "run_access_reconciliation": "1_access_reconciliation.py",
-    "run_expiration_checker": "4_expiration_checker.py",
+    "run_access_reconciliation": "access_reconciliation.py",
+    "run_expiration_checker": "expiration_checker.py",
 }
 
 client = anthropic.Anthropic()
@@ -33,7 +33,7 @@ TOOLS = [
     {
         "name": "run_access_reconciliation",
         "description": (
-            "Runs 1_access_reconciliation.py. Compares a system access export "
+            "Runs access_reconciliation.py. Compares a system access export "
             "against the HR active employee roster using set subtraction and "
             "writes every account with no matching HR record to a CSV. "
             "Returns the total account count, the active employee count, the "
@@ -63,7 +63,7 @@ TOOLS = [
     {
         "name": "run_expiration_checker",
         "description": (
-            "Runs 4_expiration_checker.py. Compares each access review item's "
+            "Runs expiration_checker.py. Compares each access review item's "
             "due date against today and assigns it a status of OVERDUE, "
             "DUE SOON, or OK, then writes the full report to a CSV sorted by "
             "urgency. Returns the count in each status category and the output "
@@ -93,8 +93,8 @@ TOOLS = [
 ]
 
 SCRIPTS = {
-    "run_access_reconciliation": "1_access_reconciliation.py",
-    "run_expiration_checker": "4_expiration_checker.py",
+    "run_access_reconciliation": "access_reconciliation.py",
+    "run_expiration_checker": "expiration_checker.py",
 }
 
 
