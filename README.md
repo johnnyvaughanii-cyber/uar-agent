@@ -57,6 +57,12 @@ Then:
 
 `ENCYCLOPEDIA.md` documents every component in depth: the tool schema, the dispatch layer, the agent loop, the evidence bundle, and the defects found and fixed during the build.
 
+## Tests
+
+    pytest
+
+Nine tests covering the decision logic in both tools: exception detection, status classification including boundary cases, and sort order. The functions that read and write files are not covered.
+
 ## Limitations
 
 Prototype on synthetic data. Not used in a live engagement and not peer-reviewed.

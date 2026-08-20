@@ -361,3 +361,42 @@ Every number in the narrative traces to a tool result recorded in the manifest. 
 1. Move the run into GitHub Actions and sign with the workflow identity.
 2. pytest against an answer key for both tools.
 3. Refactor the remaining eight tools to accept arguments, using entry 02 as the template.
+
+---
+
+## 11 — Making the tools testable
+
+Both tools originally ran as one straight sequence: open the file, compute, print, save, all at the top level of the script. Nothing inside them could be called on its own. The only way to use either was to run the whole thing and inspect the CSV it left behind.
+
+That works for a person at a terminal. It is poor for testing, because a test wants to check one specific thing, and a failure that says "the script produced the wrong file" does not say whether the reading, the comparing, or the writing broke.
+
+**The reshape.** Each tool was split into named blocks — functions — with a single job each:
+
+| Tool | Function | Job |
+|---|---|---|
+| `access_reconciliation.py` | `load_usernames` | Read a CSV into a set of usernames |
+| | `reconcile` | Return usernames with access but no HR record |
+| | `write_exceptions` | Write the result, return how many |
+| `expiration_checker.py` | `load_items` | Read a CSV into a list of items |
+| | `classify` | Assign OVERDUE / DUE SOON / OK, sort by urgency |
+| | `write_report` | Write the result, return how many |
+
+Everything else — reading the command line, printing, calling the pieces in order — moved into `main()`, run only under `if __name__ == "__main__":`. That guard means a test file can borrow `reconcile` without `main()` firing, so nothing prints and no files are written just because the module was imported.
+
+**One decision worth isolating.** `classify` takes `today` as an argument rather than looking it up itself. If the function asked the system for the current date, a test written this week would pass and the same test would fail next month as the fixture's due dates aged past the thresholds. Passing the date in means the tests give the same answer in 2030 as they do today.
+
+**Renaming.** `1_access_reconciliation.py` and `4_expiration_checker.py` became `access_reconciliation.py` and `expiration_checker.py`. Python will not import a module whose name starts with a digit, so the original names forced a four-line `importlib` workaround in every test file. The rename reduced that to a plain `from access_reconciliation import reconcile`. Done with `git mv` so the file history follows the move rather than reading as a delete plus an unrelated new file.
+
+**The tests.** Nine, across two files in `tests/`. pytest finds any function whose name begins with `test_` and runs it; `assert` states what must be true, and a failure prints the expected value beside what was actually produced.
+
+Coverage worth noting:
+
+- Reconciliation: an account with no HR record, everything matching, and an employee with no account. The third pins down what the tool deliberately ignores.
+- Expiration: overdue, due soon, ok, and two boundaries — exactly at the 45-day threshold, and due today. Boundaries are where off-by-one errors live.
+- Sorting order, as its own test.
+
+**Proving the tests work.** `reconcile` was deliberately broken — the subtraction reversed — and pytest was re-run. Two of three failed. A suite that passes against broken code is worse than no suite, because it reports safety that is not there. This is the same move as the tamper test in entry 09: demonstrate the check fails when it should, not only that it passes.
+
+The one test that still passed against the broken version compared two identical sets, so subtracting in either direction gave the same answer. No single test catches everything; the suite catches things collectively, and `test_ignores_employees_with_no_account` is the one that pins the direction down.
+
+**What this leaves open.** `load_usernames`, `load_items`, `write_exceptions`, and `write_report` are untested — they touch the filesystem, which needs temporary files to test properly. The decision logic, which is what an auditor would question, is covered.
