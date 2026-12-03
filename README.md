@@ -10,7 +10,7 @@ The model never computes a number. Deterministic Python tools produce every coun
 
 Given a system access export, an HR roster, and an access review schedule, the agent runs three phases:
 
-**Execute.** Calls `tools/1_access_reconciliation.py` to find accounts with no matching active employee record, and `tools/4_expiration_checker.py` to flag reviews that are overdue or approaching their due date. Both write CSV.
+**Execute.** Calls `tools/access_reconciliation.py` to find accounts with no matching active employee record, and `tools/expiration_checker.py` to flag reviews that are overdue or approaching their due date. Both write CSV.
 
 **Narrate.** The model receives the counts as tool results and writes a plain-text summary.
 
@@ -71,6 +71,6 @@ Signing happens locally, so the certificate identity is a person rather than a p
 
 Two of the ten tools in the toolkit are wired in. The rest still take hardcoded paths.
 
-No test coverage. Both tools were verified by reading their output against a known answer key.
+Tests cover the decision logic in the two tools only. File reading and writing, the agent loop, and evidence packaging have no automated tests.
 
 The narrative is model-generated and needs a human read before it goes anywhere. The pipeline checks provenance, not sense.
